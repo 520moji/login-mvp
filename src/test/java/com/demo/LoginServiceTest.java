@@ -29,4 +29,13 @@ class LoginServiceTest {
     void testUserNotFound() { // AC-4
         assertNull(service.login("unknown_user", "password123"));
     }
+
+    @Test
+    void testBruteForceLockout() { // V1.1 变更：防爆破断言
+        for (int i = 0; i < 5; i++) {
+            assertNull(service.login("v11user", "wrong" + i));
+        }
+        assertNull(service.login("v11user", "v11pass"),
+                "连续 5 次失败后账号应被锁定，即使正确密码也不返回 Token");
+    }
 }
